@@ -1,9 +1,4 @@
-30
-0
-Portovaya CS
-12
-12
-2
+29
 1
 Vyborg CS
 8
@@ -149,14 +144,7 @@ Central CS
 18
 17
 2
-80
-0
-Nord Stream 1
-1400
-1224
-0
-0
-9
+79
 1
 Nord Stream 1 - reserve
 1400

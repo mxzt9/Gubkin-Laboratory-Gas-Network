@@ -35,7 +35,7 @@ namespace Input {
             T id {};
 
             while (stream >> id) {
-                ids.insert(id);
+                ids.emplace(id);
             }
 
             if (!ids.empty() && stream.eof()) {
@@ -45,6 +45,8 @@ namespace Input {
             Output::Error("Введите числа через пробел.\n");
         }
     }
+
+    std::set<int> Subset(const std::set<int>& all);
 }
 
 namespace Filter {

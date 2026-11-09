@@ -76,87 +76,92 @@ void Console::handlePrintNetwork() {
 
 void Console::handlePipeSearchResult(const std::set<int>& ids) {
     Pipe::printTableHeader();
+    
     for (const auto id : ids) {
         std::cout << network.get_pipe_by_id(id);
     }
+
     printSearchMenu();
 
-    while (true) {
-        const int action = Input::Int("Выбор", 0, static_cast<int>(searchInSubsetMenuItems.size()));
-        if (action == 0) {
-            return;
-        }
+    int action = Input::Int("Выбор", 0, static_cast<int>(searchInSubsetMenuItems.size()));
 
-        auto selected = ids;
-        if (action == 3 || action == 4) {
-            selected = Input::Set<int>("ID из результатов поиска через пробел");
+    std::set<int> selected;
 
-            if (!std::includes(ids.begin(), ids.end(), selected.begin(), selected.end())) {
-                Output::Error("Можно выбирать только ID из результатов поиска.\n");
-                continue;
-            }
-        }
+    if (action == 0) return;
+    if (action == 1 || action == 2) selected = ids;
+    if (action == 3 || action == 4) selected = Input::Subset(ids);
 
-        if (action == 1 || action == 3) {
+    switch (action) {
+        case 1:
+        case 3: {
             const bool new_repair = Input::Bool("В ремонте?", false);
+
             if (network.editPipe(selected, new_repair)) {
                 Output::Success(std::string("Все трубы смогли получить новый статус ремонта: ") + (new_repair ? "yes.\n" : "no.\n"));
                 return;
             }
             Output::Error("Не удалось отредактировать трубы.\n");
-        }
 
-        if (action == 2 || action == 4) {
+            break;
+        }
+        case 2:
+        case 4: {
             if (network.deletePipe(selected)) {
                 Output::Success("Все трубы были успешно удалены.\n");
                 return;
             }
             Output::Error("Не удалось удалить трубы.\n");
+            break;
         }
-        return;
+        default:
+            break;
     }
+
+    
 }
 
 void Console::handleCStationSearchResult(const std::set<int>& ids) {
     CStation::printTableHeader();
+
     for (const auto id : ids) {
         std::cout << network.get_station_by_id(id);
     }
+
     printSearchMenu();
 
-    while (true) {
-        const int action = Input::Int("Выбор", 0, static_cast<int>(searchInSubsetMenuItems.size()));
-        if (action == 0) {
-            return;
-        }
+    int action = Input::Int("Выбор", 0, static_cast<int>(searchInSubsetMenuItems.size()));
 
-        auto selected = ids;
-        if (action == 3 || action == 4) {
-            selected = Input::Set<int>("ID из результатов поиска через пробел");
+    std::set<int> selected;
 
-            if (!std::includes(ids.begin(), ids.end(), selected.begin(), selected.end())) {
-                Output::Error("Можно выбирать только ID из результатов поиска.\n");
-                continue;
-            }
-        }
+    if (action == 0) return;
+    if (action == 1 || action == 2) selected = ids;
+    if (action == 3 || action == 4) selected = Input::Subset(ids);
 
-        if (action == 1 || action == 3) {
+    switch (action) {
+        case 1:
+        case 3: {
             const int new_active_unit_amount = Input::Int("Количество цехов в работе", 0, std::numeric_limits<int>::max(), 0);
+
             if (network.editCStation(selected, new_active_unit_amount)) {
-                Output::Success("Всем КС было успешно выставленно кол-во активных цехов: " + std::to_string(new_active_unit_amount) + ".\n");
+                Output::Success("Всем КС было успешно выставлено кол-во активных цехов: " + std::to_string(new_active_unit_amount) + ".\n");
                 return;
             }
-            Output::Error("Не удалось отредактировать КС, скорее всего некорректно введено число активных цехов.\n");
-        }
 
-        if (action == 2 || action == 4) {
+            Output::Error("Не удалось отредактировать КС, скорее всего некорректно введено число активных цехов.\n");
+            break;
+        }
+        case 2:
+        case 4: {
             if (network.deleteCStation(selected)) {
                 Output::Success("Все КС были успешно удалены.\n");
                 return;
             }
+
             Output::Error("Не удалось удалить КС.\n");
+            break;
         }
-        return;
+        default:
+            break;
     }
 }
 

@@ -95,6 +95,19 @@ namespace Input {
 
         std::cerr << value << '\n';
     }
+
+    std::set<int> Subset(const std::set<int>& all) {
+        std::set<int> result;
+
+        while (true) {
+            int id = Input::Int("Вводите ID через enter, 0 - выход", 0, std::numeric_limits<int>::max());
+
+            if (id == 0) return result;
+            if (all.contains(id)) {
+                result.emplace(id);
+            }
+        }
+    }
 }
 
 std::string getTimestamp() {
