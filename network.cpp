@@ -152,6 +152,12 @@ bool Network::deleteCStation(const std::set<int>& ids) {
         CStationMap.erase(id);
     }
 
+    for (auto& [id, pipe] : PipeMap) {
+        if (ids.contains(pipe.get_CStationIn_id()) || ids.contains(pipe.get_CStationOut_id())) {
+            pipe.disconnect();
+        }
+    }
+
     return true;
 }
 
@@ -275,6 +281,13 @@ bool Network::connect(int pipe_id, int CStationOut_id, int CStationIn_id) {
     if (CStationOut_id == CStationIn_id) return false;
 
     PipeMap[pipe_id].connect(CStationOut_id, CStationIn_id);
+    return true;
+}
+
+bool Network::disconnect(int pipe_id) {
+    if (!PipeMap.contains(pipe_id)) return false;
+    PipeMap[pipe_id].disconnect();
+
     return true;
 }
 

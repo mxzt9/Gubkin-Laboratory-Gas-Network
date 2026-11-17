@@ -88,8 +88,10 @@ void Console::handlePipeSearchResult(const std::set<int>& ids) {
     std::set<int> selected;
 
     if (action == 0) return;
-    if (action == 1 || action == 2) selected = ids;
-    if (action == 3 || action == 4) selected = Input::Subset(ids);
+    if (action == 1 || action == 2)
+        selected = ids;
+    if (action == 3 || action == 4)
+        selected = Input::Subset(ids);
 
     switch (action) {
         case 1:
@@ -380,7 +382,19 @@ void Console::handleConnectPipe() {
         return;
     }
 
+    Output::Error("Ошибка во время присоединения, скорее всего неправильно введены ID КС\n");
+}
+
+
+void Console::handleDisconnectPipe() {
+    const int pipe_id = Input::Int("ID трубы, которую следует отсоединить", 1, std::numeric_limits<int>::max());
+    if (network.disconnect(pipe_id)) {
+        Output::Success("Труба с ID= " + std::to_string(pipe_id) + " была успешно отсоединена, а так же все связанные с ней КС\n");
+        return;
+    }
+        
     Output::Error("Ошибка во время присоединения, скорее всего не нашлось таких КС\n");
+
 }
 
 void Console::handleTopologicalSort() {
@@ -454,12 +468,14 @@ void Console::run() {
                 case 10:
                     handleConnectPipe();
                     break;
-
                 case 11:
+                    handleDisconnectPipe();
+                    break;
+                case 12:
                     handleTopologicalSort();
                     break;
 
-                case 12:
+                case 13:
                     //handleFindShortestPath();
                     break;
 

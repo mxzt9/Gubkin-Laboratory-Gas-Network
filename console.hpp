@@ -22,6 +22,7 @@ private:
         "Сохранить",
         "Загрузить",
         "Присоединить трубу",
+        "Отсоединить трубу",
         "Топологическая сортировка",
         //"Найти кратчайший путь между КС"
     };
@@ -53,6 +54,7 @@ private:
     void handleSave();
     void handleLoad();
     void handleConnectPipe();
+    void handleDisconnectPipe();
     void handleTopologicalSort();
 
     // Хендлеры поиска

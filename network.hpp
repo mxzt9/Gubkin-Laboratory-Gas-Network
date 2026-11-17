@@ -55,6 +55,7 @@ public:
 
     // Присоединение
     bool connect(int pipe_id, int CStationOut_id, int CStationIn_id);
+    bool disconnect(int pipe_id);
 
     // Топологическая сортировка
     bool topologicalSort(std::vector<int>& result) const;
