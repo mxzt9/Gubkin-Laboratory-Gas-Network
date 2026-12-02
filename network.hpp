@@ -59,5 +59,6 @@ public:
 
     // Топологическая сортировка
     bool topologicalSort(std::vector<int>& result) const;
-    
+    bool findShortestPath(int start_id, int end_id, int& length, std::vector<int>& path) const;
+    bool findMaxFlow(int source_id, int sink_id, long long& max_flow) const;
 };

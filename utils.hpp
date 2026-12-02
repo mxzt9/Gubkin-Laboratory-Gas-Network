@@ -4,6 +4,9 @@
 #include <string>
 #include <set>
 #include <sstream>
+#include <vector>
+#include <array>
+#include <unordered_map>
 
 #include "pipe.hpp"
 #include "cstation.hpp"
@@ -75,6 +78,21 @@ template<typename T, typename F, typename... Args>
 bool filter(const T& object, F function, const Args&... args) {
     return function(object, args...);
 }
+
+std::unordered_map<int, int> bellmanFord(int vertex_count, const std::vector<std::array<int, 3>>& edges, int start_id, std::unordered_map<int, int>& previous);
+
+struct Edge {
+    int from;
+    int to;
+    long long capacity;
+};
+
+struct Graph {
+    int vertex_count;
+    std::vector<Edge> edges;
+};
+
+long long edmondsKarp(const Graph& graph, int source, int sink);
 
 std::string getTimestamp();
 

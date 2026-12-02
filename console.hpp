@@ -24,7 +24,8 @@ private:
         "Присоединить трубу",
         "Отсоединить трубу",
         "Топологическая сортировка",
-        //"Найти кратчайший путь между КС"
+        "Найти кратчайший путь между КС",
+        "Рассчитать максимальный поток"
     };
 
     // Пункты меню просмотра
@@ -56,6 +57,9 @@ private:
     void handleConnectPipe();
     void handleDisconnectPipe();
     void handleTopologicalSort();
+    void handleFindShortestPath();
+    void handleFindMaxFlow();
+
 
     // Хендлеры поиска
     void handlePipeSearchResult(const std::set<int>& ids);

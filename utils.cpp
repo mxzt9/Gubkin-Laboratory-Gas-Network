@@ -1,6 +1,11 @@
 #include <cstdlib>
 #include <format>
 #include <chrono>
+#include <array>
+#include <queue>
+#include <algorithm>
+#include <limits>
+
 
 #include "utils.hpp"
 
@@ -108,6 +113,80 @@ namespace Input {
             }
         }
     }
+}
+
+std::unordered_map<int, int> bellmanFord(int vertex_count, const std::vector<std::array<int, 3>>& edges, int start_id, std::unordered_map<int, int>& previous) {
+    std::unordered_map<int, int> distances{{start_id, 0}};
+    previous.clear();
+
+    for (int i = 1; i < vertex_count; i++) {
+        bool changed = false;
+
+        for (const auto& [from_id, to_id, weight] : edges) {
+            if (!distances.contains(from_id)) continue;
+
+            const int current_distance = distances.at(from_id);
+            if (weight > std::numeric_limits<int>::max() - current_distance) continue;
+
+            const int new_distance = current_distance + weight;
+            if (distances.contains(to_id) && new_distance >= distances.at(to_id)) continue;
+
+            distances[to_id] = new_distance;
+            previous[to_id] = from_id;
+            changed = true;
+        }
+
+        if (!changed) break;
+    }
+
+    return distances;
+}
+
+long long edmondsKarp(const Graph& graph, int source, int sink) {
+    if (source == sink) return 0;
+
+    const int vertex_count = graph.vertex_count;
+    std::vector<std::vector<long long>> residual_capacity(vertex_count, std::vector<long long>(vertex_count));
+
+    for (const auto& [from, to, capacity] : graph.edges) residual_capacity[from][to] += capacity;
+
+    long long max_flow = 0;
+
+    while (true) {
+        std::vector<int> previous(vertex_count, -1);
+        std::queue<int> queue;
+        queue.push(source);
+        previous[source] = source;
+
+        while (!queue.empty() && previous[sink] == -1) {
+            const int from = queue.front();
+            queue.pop();
+
+            for (int to = 0; to < vertex_count; to++) {
+                if (previous[to] != -1 || residual_capacity[from][to] <= 0) continue;
+                previous[to] = from;
+                queue.push(to);
+            }
+        }
+
+        if (previous[sink] == -1) break;
+
+        long long path_flow = std::numeric_limits<long long>::max();
+
+        for (int to = sink; to != source; to = previous[to]) {
+            path_flow = std::min(path_flow, residual_capacity[previous[to]][to]);
+        }
+
+        for (int to = sink; to != source; to = previous[to]) {
+            const int from = previous[to];
+            residual_capacity[from][to] -= path_flow;
+            residual_capacity[to][from] += path_flow;
+        }
+
+        max_flow += path_flow;
+    }
+
+    return max_flow;
 }
 
 std::string getTimestamp() {

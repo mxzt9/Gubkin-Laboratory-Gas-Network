@@ -415,6 +415,47 @@ void Console::handleTopologicalSort() {
     std::cout << '\n';
 }
 
+
+void Console::handleFindShortestPath() {
+    const int start_id = Input::Int("ID начальной КС", 1, std::numeric_limits<int>::max());
+    const int end_id = Input::Int("ID конечной КС", 1, std::numeric_limits<int>::max());
+
+    int length = 0;
+    std::vector<int> path;
+
+    if (!network.findShortestPath(start_id, end_id, length, path)) {
+        Output::Error("Путь не найден.\n");
+        return;
+    }
+
+    Output::Success("Кратчайший путь найден.\n");
+
+    std::cout << "Маршрут: " << path.front();
+    for (std::size_t i = 1; i < path.size(); i++) std::cout << " -> " << path[i];
+
+    std::cout << "\nПротяженность: " << length << " км\n";
+}
+
+void Console::handleFindMaxFlow() {
+    const int source_id = Input::Int("ID истока (начальной КС)", 1, std::numeric_limits<int>::max());
+    const int sink_id = Input::Int("ID стока (конечной КС)", 1, std::numeric_limits<int>::max());
+
+    if (source_id == sink_id) {
+        Output::Error("Исток и сток не могут совпадать.\n");
+        return;
+    }
+
+    long long max_flow = 0;
+
+    if (!network.findMaxFlow(source_id, sink_id, max_flow)) {
+        Output::Error("Не удалось рассчитать поток.\n");
+        return;
+    }
+
+    Output::Success("Максимальный поток рассчитан.\n");
+    std::cout << "Исток: " << source_id << "\nСток: " << sink_id << "\nМаксимальный поток: " << max_flow << " м³/ч\n";
+}
+
 void Console::run() {
     bool running = true;
 
@@ -476,7 +517,11 @@ void Console::run() {
                     break;
 
                 case 13:
-                    //handleFindShortestPath();
+                    handleFindShortestPath();
+                    break;
+
+                case 14:
+                    handleFindMaxFlow();
                     break;
 
                 case 0:

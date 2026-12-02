@@ -3,6 +3,7 @@
 #include <string>
 #include <algorithm>
 #include <queue>
+#include <array>
 
 #include "network.hpp"
 #include "utils.hpp"
@@ -358,4 +359,67 @@ bool Network::topologicalSort(std::vector<int>& result) const {
 
     // Проверка на наличие цикла, если размеры не совпадут -> false
     return result.size() == in_degree.size();
+}
+
+
+bool Network::findShortestPath(int start_id, int end_id, int& length, std::vector<int>& path) const {
+    path.clear();
+
+    if (!CStationMap.contains(start_id) || !CStationMap.contains(end_id)) return false;
+
+    std::vector<std::array<int, 3>> edges;
+
+    for (const auto& [id, pipe] : PipeMap) {
+        const int from_id = pipe.get_CStationOut_id();
+        const int to_id = pipe.get_CStationIn_id();
+
+        if (CStationMap.contains(from_id) && CStationMap.contains(to_id)) {
+            edges.push_back({from_id, to_id, pipe.get_length()});
+        }
+    }
+
+    std::unordered_map<int, int> previous;
+    const auto distances = bellmanFord(static_cast<int>(CStationMap.size()), edges, start_id, previous);
+
+    if (!distances.contains(end_id)) return false;
+
+    for (int station_id = end_id; station_id != start_id; station_id = previous.at(station_id)) {
+        path.push_back(station_id);
+    }
+
+    path.push_back(start_id);
+    std::reverse(path.begin(), path.end());
+
+    length = distances.at(end_id);
+    return true;
+}
+
+bool Network::findMaxFlow(int source_id, int sink_id, long long& max_flow) const {
+    const int vertex_count = static_cast<int>(CStationMap.size());
+
+    if (vertex_count == 0 || PipeMap.empty()) return false;
+    if (!CStationMap.contains(source_id) || !CStationMap.contains(sink_id) || source_id == sink_id) return false;
+
+    std::unordered_map<int, int> station_indices;
+    station_indices.reserve(vertex_count);
+
+    int index = 0;
+    for (const auto& [id, station] : CStationMap) station_indices[id] = index++;
+
+    Graph graph{vertex_count, {}};
+    graph.edges.reserve(PipeMap.size());
+
+    for (const auto& [id, pipe] : PipeMap) {
+        if (pipe.get_repair()) continue;
+
+        const int from_id = pipe.get_CStationOut_id();
+        const int to_id = pipe.get_CStationIn_id();
+
+        if (station_indices.contains(from_id) && station_indices.contains(to_id)) {
+            graph.edges.push_back({station_indices.at(from_id), station_indices.at(to_id), pipe.get_capacity()});
+        }
+    }
+
+    max_flow = edmondsKarp(graph, station_indices.at(source_id), station_indices.at(sink_id));
+    return true;
 }

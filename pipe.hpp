@@ -28,6 +28,7 @@ class Pipe {
         int  get_diameter() const { return diameter; }
         int  get_length() const { return length; }
         bool get_repair() const { return repair; }
+        long long get_capacity() const;
         
         int get_CStationOut_id() const { return CStationOut_id_; }
         int get_CStationIn_id() const { return CStationIn_id_; }
@@ -46,5 +47,6 @@ class Pipe {
 
         bool save(std::ostream& file) const;
         bool load(std::istream& file);
+
 
 };

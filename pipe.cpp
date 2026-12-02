@@ -1,4 +1,5 @@
 #include <climits>
+#include <cmath>
 #include <iostream>
 #include <string>
 #include <format>
@@ -18,6 +19,11 @@ void Pipe::printTableHeader() {
     Output::Message(std::format("{:<5} │ {:<14} │ {:<8} │ {:<8} │ {:<8} │ {:<12} │ {:<9}\n",
         "ID", "Name", "Diameter", "Length", "Repair", "ID CS Out", "ID CS In"));
     Output::Message("──────┼────────────────┼──────────┼──────────┼──────────┼──────────────┼──────────\n");
+}
+
+long long Pipe::get_capacity() const {
+    if (repair) return 0;
+    return static_cast<long long>(0.4 * std::sqrt(std::pow(diameter, 5) / length));
 }
 
 void Pipe::edit(bool new_repair) {
@@ -80,3 +86,4 @@ std::istream& operator>>(std::istream& stream, Pipe& pipe) {
 
     return stream;
 }
+
