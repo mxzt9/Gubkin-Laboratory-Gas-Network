@@ -420,7 +420,7 @@ void Console::handleFindShortestPath() {
     const int start_id = Input::Int("ID начальной КС", 1, std::numeric_limits<int>::max());
     const int end_id = Input::Int("ID конечной КС", 1, std::numeric_limits<int>::max());
 
-    int length = 0;
+    long long length = 0;
     std::vector<int> path;
 
     if (!network.findShortestPath(start_id, end_id, length, path)) {

@@ -57,8 +57,8 @@ public:
     bool connect(int pipe_id, int CStationOut_id, int CStationIn_id);
     bool disconnect(int pipe_id);
 
-    // Топологическая сортировка
+    // Алгоритмы на графе
     bool topologicalSort(std::vector<int>& result) const;
-    bool findShortestPath(int start_id, int end_id, int& length, std::vector<int>& path) const;
+    bool findShortestPath(int start_id, int end_id, long long& length, std::vector<int>& path) const;
     bool findMaxFlow(int source_id, int sink_id, long long& max_flow) const;
 };

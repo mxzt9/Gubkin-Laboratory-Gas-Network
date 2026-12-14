@@ -3,7 +3,7 @@
 #include <string>
 #include <algorithm>
 #include <queue>
-#include <array>
+#include <limits>
 
 #include "network.hpp"
 #include "utils.hpp"
@@ -362,28 +362,44 @@ bool Network::topologicalSort(std::vector<int>& result) const {
 }
 
 
-bool Network::findShortestPath(int start_id, int end_id, int& length, std::vector<int>& path) const {
+// Беллман — Форд
+bool Network::findShortestPath(int start_id, int end_id, long long& length, std::vector<int>& path) const {
+    length = 0;
     path.clear();
 
     if (!CStationMap.contains(start_id) || !CStationMap.contains(end_id)) return false;
 
-    std::vector<std::array<int, 3>> edges;
+    std::unordered_map<int, long long> distances;
+    std::unordered_map<int, int> parent; // Из какой КС пришли в эту станцию
+    distances[start_id] = 0;
 
-    for (const auto& [id, pipe] : PipeMap) {
-        const int from_id = pipe.get_CStationOut_id();
-        const int to_id = pipe.get_CStationIn_id();
+    // Проверяем, можно ли сократить путь через очередную трубу.
+    // Кратчайший путь без повторов проходит максимум по N − 1 трубам для N станций.
+    for (std::size_t pass = 1; pass < CStationMap.size(); ++pass) {
+        bool changed = false;
+        for (const auto& [id, pipe] : PipeMap) {
+            if (!pipe.is_available()) continue;
 
-        if (CStationMap.contains(from_id) && CStationMap.contains(to_id)) {
-            edges.push_back({from_id, to_id, pipe.get_length()});
+            const int from = pipe.get_CStationOut_id();
+            const int to = pipe.get_CStationIn_id();
+            if (!distances.contains(from) || !CStationMap.contains(to)) continue;
+
+            // Сравниваем путь через эту трубу с лучшим известным путём до той же КС.
+            const long long distance = distances.at(from) + pipe.get_length();
+            if (!distances.contains(to) || distance < distances.at(to)) {
+                distances[to] = distance;
+                parent[to] = from;
+                changed = true;
+            }
         }
+        // Если за проход ни один путь не сократился, дальше ничего не изменится.
+        if (!changed) break;
     }
-
-    std::unordered_map<int, int> previous;
-    const auto distances = bellmanFord(static_cast<int>(CStationMap.size()), edges, start_id, previous);
 
     if (!distances.contains(end_id)) return false;
 
-    for (int station_id = end_id; station_id != start_id; station_id = previous.at(station_id)) {
+    // Идём по parent от конца к началу, затем разворачиваем маршрут.
+    for (int station_id = end_id; station_id != start_id; station_id = parent.at(station_id)) {
         path.push_back(station_id);
     }
 
@@ -394,32 +410,59 @@ bool Network::findShortestPath(int start_id, int end_id, int& length, std::vecto
     return true;
 }
 
+// Эдмондс — Карп
 bool Network::findMaxFlow(int source_id, int sink_id, long long& max_flow) const {
-    const int vertex_count = static_cast<int>(CStationMap.size());
-
-    if (vertex_count == 0 || PipeMap.empty()) return false;
+    max_flow = 0;
     if (!CStationMap.contains(source_id) || !CStationMap.contains(sink_id) || source_id == sink_id) return false;
 
-    std::unordered_map<int, int> station_indices;
-    station_indices.reserve(vertex_count);
-
-    int index = 0;
-    for (const auto& [id, station] : CStationMap) station_indices[id] = index++;
-
-    Graph graph{vertex_count, {}};
-    graph.edges.reserve(PipeMap.size());
-
+    // Для каждой КС храним соседей и свободную пропускную способность до них.
+    using Neighbors = std::unordered_map<int, long long>;
+    std::unordered_map<int, Neighbors> remaining;
     for (const auto& [id, pipe] : PipeMap) {
-        if (pipe.get_repair()) continue;
+        if (!pipe.is_available()) continue;
 
-        const int from_id = pipe.get_CStationOut_id();
-        const int to_id = pipe.get_CStationIn_id();
-
-        if (station_indices.contains(from_id) && station_indices.contains(to_id)) {
-            graph.edges.push_back({station_indices.at(from_id), station_indices.at(to_id), pipe.get_capacity()});
-        }
+        const int from = pipe.get_CStationOut_id();
+        const int to = pipe.get_CStationIn_id();
+        if (!CStationMap.contains(from) || !CStationMap.contains(to)) continue;
+        // У параллельных труб в одном направлении складываем пропускные способности.
+        remaining[from][to] += pipe.get_capacity();
     }
 
-    max_flow = edmondsKarp(graph, station_indices.at(source_id), station_indices.at(sink_id));
-    return true;
+    while (true) {
+        // Поиск в ширину по рёбрам со свободной пропускной способностью.
+        // parent хранит предшественника каждой посещённой КС в текущем поиске.
+        std::unordered_map<int, int> parent;
+        std::queue<int> queue;
+        queue.push(source_id);
+        parent[source_id] = source_id;
+
+        while (!queue.empty() && !parent.contains(sink_id)) {
+            const int from = queue.front();
+            queue.pop();
+
+            for (const auto& [to, capacity] : remaining[from]) {
+                if (parent.contains(to) || capacity <= 0) continue;
+                parent[to] = from;
+                queue.push(to);
+            }
+        }
+
+        // Если до стока не дошли, увеличить поток уже нельзя.
+        if (!parent.contains(sink_id)) return true;
+
+        // Поток ограничен самым узким участком пути.
+        long long path_flow = std::numeric_limits<long long>::max();
+
+        for (int to = sink_id; to != source_id; to = parent[to]) {
+            path_flow = std::min(path_flow, remaining[parent[to]][to]);
+        }
+
+        for (int to = sink_id; to != source_id; to = parent[to]) {
+            const int from = parent[to];
+            remaining[from][to] -= path_flow;
+            remaining[to][from] += path_flow; // Можно перераспределить поток через обратное ребро
+        }
+
+        max_flow += path_flow;
+    }
 }

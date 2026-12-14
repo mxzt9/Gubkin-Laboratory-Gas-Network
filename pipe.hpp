@@ -42,6 +42,8 @@ class Pipe {
 
         bool is_free() const { return CStationOut_id_ == -1 && CStationIn_id_ == -1; }
 
+        bool is_available() const { return !repair && CStationOut_id_ != -1 && CStationIn_id_ != -1; }
+
         void connect(int CStationOut_id, int CStationIn_id) { CStationOut_id_ = CStationOut_id; CStationIn_id_ = CStationIn_id; }
         void disconnect() { CStationOut_id_ = -1; CStationIn_id_ = -1; }
 
